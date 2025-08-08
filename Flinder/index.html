@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Country Info Finder</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 30px;
+    }
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url('./images/World.jpg');
+  background-repeat: no-repeat;
+  background-size: cover;
+  filter: blur(2px);
+  z-index: -1;
+}
+
+    input {
+      padding: 8px;
+      width: 200px;
+    }
+    button {
+      padding: 8px 12px;
+      margin-left: 10px;
+    }
+    #result {
+      margin-top: 30px;
+      border: 1px solid #ddd;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    img {
+      width: 100px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🌍 Country Info Finder</h2>
+
+  <input type="text" id="countryInput" placeholder="Enter country name..." />
+  <button onclick="getCountryInfo()">Search</button>
+
+  <div id="result"></div>
+
+  <script>
+    function getCountryInfo() {
+      const country = document.getElementById("countryInput").value.trim();
+
+      if (country === "") {
+        alert("Please enter a country name.");
+        return;
+      }
+
+      fetch(`https://restcountries.com/v3.1/name/${country}`)
+        .then(res => res.json())
+        .then(data => {
+          const countryData = data[0];
+          const name = countryData.name.common;
+          const capital = countryData.capital[0];
+          const population = countryData.population.toLocaleString();
+          const flag = countryData.flags.png;
+
+          document.getElementById("result").innerHTML = `
+            <h3>${name}</h3>
+            <p><strong>Capital:</strong> ${capital}</p>
+            <p><strong>Population:</strong> ${population}</p>
+            <img src="${flag}" alt="Flag of ${name}" />
+          `;
+        })
+        .catch(error => {
+          document.getElementById("result").innerHTML = "Country not found!";
+          console.error(error);
+        });
+    }
+  </script>
+
+</body>
+</html>
